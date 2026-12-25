@@ -11,7 +11,7 @@ Add these four **repository secrets** in GitHub → Settings → Secrets and var
 - `ALERT_FROM`: an address on a domain verified in Resend, such as `Results <alerts@yourdomain.example>`
 - `RESEND_API_KEY`: a Resend API key with Sending access for that domain
 
-Push the workflow and script, then run **SIT Semester 7 result alert** once from GitHub Actions → Run workflow. While results are undeclared, it should finish successfully without emailing. The schedule runs only on the default branch and GitHub may delay or occasionally skip scheduled runs.
+Push the workflow and script, then run **SIT Semester 7 result alert** once from GitHub Actions → Run workflow with the test checkbox off. While results are undeclared, the log should show `Monitor status: not-declared` without emailing. To test email delivery, run it manually with **Test email using released April 2026 Semester 6** checked. That run sends a clearly labeled test email, leaves the real alert tag unchanged, and cannot be activated by the schedule. The schedule runs only on the default branch and GitHub may delay or occasionally skip scheduled runs.
 
 After the email is accepted, the Action pushes the `sit-sem7-alerted` tag. Later runs see the tag and skip the portal. If the email succeeds but pushing that tag fails, a later run could repeat the alert; Resend's idempotency key prevents duplicate sends within its 24-hour window. To reset deliberately, delete the remote tag. Stop the checks after release by disabling the workflow or removing its schedule.
 

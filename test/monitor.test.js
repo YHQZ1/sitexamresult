@@ -16,6 +16,7 @@ test('recognizes the release form without treating other responses as released',
   assert.equal(classifyLookup(ready), 'available');
   assert.equal(classifyLookup('<form>Enter Seat Number of Sem 7 * : <input type="button" value="Generate OTP"></form>'), 'available');
   assert.equal(classifyLookup(ready.replace('7', '6')), 'unknown');
+  assert.equal(classifyLookup(ready.replace('7', '6'), 6), 'available');
   assert.equal(classifyLookup('Server error'), 'unknown');
 });
 
@@ -39,9 +40,27 @@ test('two positive checks send one email without requesting OTP', async () => {
   };
   assert.equal(await run(env, fetchMock, async () => {}), 'alerted');
   assert.equal(urls.filter(url => url.includes('DspSeatnum')).length, 2);
+  assert.ok(urls[0].includes('mksea=October+2026'));
   assert.equal(urls.filter(url => url.includes('genotp')).length, 0);
   assert.deepEqual(sent.body.to, ['student@example.com']);
   assert.match(sent.options.headers['Idempotency-Key'], /^sit-sem7-released-/);
+});
+
+test('manual previous-semester test emails without affecting the release alert', async () => {
+  const urls = [];
+  let sent;
+  const fetchMock = async (url, options) => {
+    urls.push(String(url));
+    if (String(url).startsWith('https://api.resend.com')) {
+      sent = { options, body: JSON.parse(options.body) };
+      return Response.json({ id: 'test-email-id' });
+    }
+    return new Response(ready.replace('7', '6'));
+  };
+  assert.equal(await run({ ...env, TEST_PREVIOUS: 'true' }, fetchMock, async () => {}), 'test-alerted');
+  assert.ok(urls[0].includes('mksea=April+2026'));
+  assert.match(sent.body.subject, /^TEST:/);
+  assert.match(sent.options.headers['Idempotency-Key'], /^sit-sem6-test-/);
 });
 
 test('changed or failed portal response does not send email', async () => {
