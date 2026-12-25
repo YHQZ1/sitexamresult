@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 const LOOKUP_URL = 'https://siuexam.siu.edu.in/rsstd/DspSeatnum';
-const SEASON = 'October 2026';
+const SEASON = 'April 2026';
 
 export function classifyLookup(html) {
   const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
