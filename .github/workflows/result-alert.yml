@@ -1,0 +1,54 @@
+name: SIT Semester 7 result alert
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sit-sem7-result-alert
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check and email once
+        env:
+          SIT_PRN: ${{ secrets.SIT_PRN }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          set -euo pipefail
+          set +e
+          git ls-remote --exit-code --tags origin refs/tags/sit-sem7-alerted >/dev/null
+          tag_status=$?
+          set -e
+          if [ "$tag_status" -eq 0 ]; then
+            echo 'Alert already sent; skipping portal request.'
+            exit 0
+          fi
+          if [ "$tag_status" -ne 2 ]; then
+            echo 'Could not check prior alert state.' >&2
+            exit 1
+          fi
+
+          status=$(node scripts/check-result.js)
+          if [ "$status" = 'alerted' ]; then
+            git tag sit-sem7-alerted
+            git push origin refs/tags/sit-sem7-alerted
+          elif [ "$status" != 'not-declared' ]; then
+            echo 'Unexpected checker status.' >&2
+            exit 1
+          fi
