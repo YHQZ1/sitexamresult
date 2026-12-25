@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f8f6" />
+    <meta name="description" content="Look up your SIT exam result and download the PDF." />
+    <title>SIT Exam Results</title>
+    <link rel="icon" type="image/png" href="/sit.png" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('siu-theme');
+        document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light'
+          ? savedTheme
+          : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+      document.querySelector('meta[name="theme-color"]').content =
+        document.documentElement.dataset.theme === 'dark' ? '#111111' : '#f9f9f8';
+    </script>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="site-header">
+        <div class="brand-group">
+          <img class="sit-logo" src="/sit.png" alt="Symbiosis Institute of Technology logo" width="42" height="42" />
+          <span class="brand">SIT <span class="brand-divider" aria-hidden="true">/</span> Results</span>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button">
+          <span class="theme-swatch" aria-hidden="true"></span>
+          <span id="theme-label">Dark mode</span>
+        </button>
+      </header>
+
+      <main class="content">
+        <section class="intro" id="intro" aria-labelledby="page-title">
+          <p class="eyebrow">SIT EXAM RESULTS</p>
+          <h1 id="page-title">Check your<br />result.</h1>
+          <p class="lede">Enter your details to get your result PDF. You’ll need the OTP sent to your registered contact.</p>
+        </section>
+
+        <section class="form-panel" id="form-panel" aria-label="Result lookup">
+          <div class="panel-header">
+            <h2 id="form-title">Your details</h2>
+            <span class="step-label" id="step-label">01 / 02</span>
+          </div>
+
+          <form id="lookup-form" novalidate>
+            <div class="fields">
+              <div class="field-group">
+                <label for="prn">PRN</label>
+                <input id="prn" name="prn" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter your PRN" maxlength="40" aria-describedby="prn-error" />
+                <p class="field-error" id="prn-error" hidden>Enter your PRN.</p>
+              </div>
+
+              <div class="field-group">
+                <label for="season-trigger" id="season-label">Exam season</label>
+                <div class="season-picker" id="season-picker">
+                  <input id="season" name="season" type="hidden" value="" />
+                  <button type="button" class="season-trigger is-placeholder" id="season-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="season-options" aria-labelledby="season-label season-value" aria-describedby="season-error">
+                    <span id="season-value">Select exam season</span><span class="chevron" aria-hidden="true"></span>
+                  </button>
+                  <div class="season-options" id="season-options" role="listbox" aria-labelledby="season-label" hidden>
+                    <button type="button" role="option" aria-selected="false" data-value="October 2026">October 2026</button>
+                    <button type="button" role="option" aria-selected="false" data-value="April 2026">April 2026</button>
+                    <button type="button" role="option" aria-selected="false" data-value="October 2025">October 2025</button>
+                    <button type="button" role="option" aria-selected="false" data-value="April 2025">April 2025</button>
+                    <button type="button" role="option" aria-selected="false" data-value="October 2024">October 2024</button>
+                    <button type="button" role="option" aria-selected="false" data-value="April 2024">April 2024</button>
+                    <button type="button" role="option" aria-selected="false" data-value="October 2023">October 2023</button>
+                  </div>
+                </div>
+                <p class="field-error" id="season-error" hidden>Select an exam season.</p>
+              </div>
+
+              <div class="field-group field-group-last">
+                <label for="seatno">Seat number</label>
+                <input id="seatno" name="seatno" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter your seat number" maxlength="40" aria-describedby="seatno-error seatno-help" />
+                <p class="field-error" id="seatno-error" hidden>Enter your seat number.</p>
+                <p class="field-help" id="seatno-help"><a href="https://eduwiz.intechsolutionspune.in/eduwiz/login.html" target="_blank" rel="noopener noreferrer">Find your seat number ↗</a></p>
+              </div>
+            </div>
+            <button class="primary" type="submit" id="lookup-button"><span>Send OTP</span><span class="button-arrow" aria-hidden="true">→</span></button>
+          </form>
+
+          <form id="otp-form" novalidate hidden>
+            <p class="form-note">Enter the OTP sent to your registered contact.</p>
+            <div class="fields">
+              <div class="field-group">
+                <label for="otp">Six-digit OTP</label>
+                <input id="otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="Enter the OTP" maxlength="6" aria-describedby="otp-error" />
+                <p class="field-error" id="otp-error" hidden>Enter the six-digit OTP.</p>
+              </div>
+            </div>
+            <button class="primary" type="submit" id="verify-button"><span>View result</span><span class="button-arrow" aria-hidden="true">→</span></button>
+            <div class="secondary-actions">
+              <button class="text-button" type="button" id="resend-button">Resend OTP</button>
+              <button class="text-button" type="button" id="back-button">Edit details</button>
+            </div>
+          </form>
+          <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+        </section>
+
+        <section class="result-view" id="result-view" aria-labelledby="result-title" hidden>
+          <div class="result-header">
+            <div>
+              <p class="eyebrow">RESULT READY</p>
+              <h2 id="result-title" tabindex="-1">Your result</h2>
+            </div>
+            <button type="button" class="text-button" id="new-result-button">Check another result</button>
+          </div>
+          <div class="result-actions">
+            <a class="primary result-download" id="download-link" href="#" download><span>Download PDF</span><span aria-hidden="true">↓</span></a>
+            <a class="secondary-button" id="open-link" href="#" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
+          </div>
+          <div class="pdf-container"><iframe id="pdf-frame" title="Result PDF preview"></iframe></div>
+          <p class="preview-help">If the preview doesn’t appear, open the PDF in a new tab.</p>
+        </section>
+      </main>
+
+      <footer class="footer">Results are fetched from the Symbiosis exam portal.</footer>
+    </div>
+  </body>
+</html>
